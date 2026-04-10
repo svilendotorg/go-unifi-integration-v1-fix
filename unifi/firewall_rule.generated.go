@@ -165,6 +165,11 @@ func (c *ApiClient) createFirewallRule(
 	site string,
 	d *FirewallRule,
 ) (*FirewallRule, error) {
+	cmdReq := FirewallRuleCmd{
+		Cmd:  "add_firewall_rule",
+		Data: *d,
+	}
+
 	var respBody struct {
 		Meta meta           `json:"meta"`
 		Data []FirewallRule `json:"data"`
@@ -173,21 +178,26 @@ func (c *ApiClient) createFirewallRule(
 	err := c.do(
 		ctx,
 		http.MethodPost,
-		fmt.Sprintf("api/s/%s/rest/firewallrule", site),
-		d,
+		fmt.Sprintf("api/s/%s/cmd/firewall", site),
+		cmdReq,
 		&respBody,
 	)
 	if err != nil {
 		return nil, err
 	}
 
-	if len(respBody.Data) != 1 {
-		return nil, &NotFoundError{}
+	rules, err := c.listFirewallRule(ctx, site)
+	if err != nil {
+		return nil, err
 	}
 
-	res := respBody.Data[0]
+	for _, rule := range rules {
+		if rule.Name == d.Name && rule.Ruleset == d.Ruleset {
+			return &rule, nil
+		}
+	}
 
-	return &res, nil
+	return nil, &NotFoundError{}
 }
 
 func (c *ApiClient) updateFirewallRule(
@@ -195,32 +205,21 @@ func (c *ApiClient) updateFirewallRule(
 	site string,
 	d *FirewallRule,
 ) (*FirewallRule, error) {
-	var respBody struct {
-		Meta meta           `json:"meta"`
-		Data []FirewallRule `json:"data"`
+	cmdReq := FirewallRuleCmd{
+		Cmd:  "update_firewall_rule",
+		Data: *d,
 	}
+
 	err := c.do(
 		ctx,
-		http.MethodPut,
-		fmt.Sprintf("api/s/%s/rest/firewallrule/%s", site, d.ID),
-		d,
-		&respBody,
+		http.MethodPost,
+		fmt.Sprintf("api/s/%s/cmd/firewall", site),
+		cmdReq,
+		nil,
 	)
 	if err != nil {
 		return nil, err
 	}
 
-	// UDM SE API returns empty data array on successful PUT.
-	// In that case, fetch the updated resource via GET.
-	if len(respBody.Data) == 0 {
-		return c.getFirewallRule(ctx, site, d.ID)
-	}
-
-	if len(respBody.Data) != 1 {
-		return nil, &NotFoundError{}
-	}
-
-	res := respBody.Data[0]
-
-	return &res, nil
+	return c.getFirewallRule(ctx, site, d.ID)
 }

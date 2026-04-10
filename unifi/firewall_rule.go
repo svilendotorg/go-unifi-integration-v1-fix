@@ -11,6 +11,11 @@ type FirewallRuleIndexUpdate struct {
 	RuleIndex int64  `json:"rule_index,string"`
 }
 
+type FirewallRuleCmd struct {
+	Cmd  string       `json:"cmd"`
+	Data FirewallRule `json:"data"`
+}
+
 func (c *ApiClient) ListFirewallRule(ctx context.Context, site string) ([]FirewallRule, error) {
 	return c.listFirewallRule(ctx, site)
 }
