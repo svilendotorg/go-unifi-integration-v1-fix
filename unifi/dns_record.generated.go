@@ -25,7 +25,7 @@ var (
 )
 
 type DNSRecord struct {
-	ID     string `json:"_id,omitempty"`
+	ID     string `json:"id,omitempty"`
 	SiteID string `json:"site_id,omitempty"`
 
 	Hidden   bool   `json:"attr_hidden,omitempty"`
@@ -33,24 +33,19 @@ type DNSRecord struct {
 	NoDelete bool   `json:"attr_no_delete,omitempty"`
 	NoEdit   bool   `json:"attr_no_edit,omitempty"`
 
-	Enabled    bool   `json:"enabled"`
-	Key        string `json:"key,omitempty"`         // .{1,128}
-	Port       *int64 `json:"port,omitempty"`        // [1-9][0-9]{0,4}
-	Priority   int64  `json:"priority,omitempty"`    // .{1,128}
-	RecordType string `json:"record_type,omitempty"` // A|AAAA|CNAME|MX|NS|PTR|SOA|SRV|TXT
-	Ttl        int64  `json:"ttl,omitempty"`
-	Value      string `json:"value,omitempty"` // .{1,256}
-	Weight     int64  `json:"weight,omitempty"`
+	Enabled      bool   `json:"enabled"`
+	Domain       string `json:"domain,omitempty"`
+	IPv4Address  string `json:"ipv4Address,omitempty"`
+	IPv6Address  string `json:"ipv6Address,omitempty"`
+	TargetDomain string `json:"targetDomain,omitempty"`
+	TTLSeconds   int64  `json:"ttlSeconds,omitempty"`
+	Type         string `json:"type,omitempty"` // A_RECORD|AAAA_RECORD|CNAME_RECORD|MX_RECORD|TXT_RECORD|SRV_RECORD|PTR_RECORD
 }
 
 func (dst *DNSRecord) UnmarshalJSON(b []byte) error {
 	type Alias DNSRecord
 	aux := &struct {
-		Port     *types.Number `json:"port"`
-		Priority types.Number  `json:"priority"`
-		Ttl      types.Number  `json:"ttl"`
-		Weight   types.Number  `json:"weight"`
-
+		TTLSeconds types.Number `json:"ttlSeconds"`
 		*Alias
 	}{
 		Alias: (*Alias)(dst),
@@ -60,22 +55,8 @@ func (dst *DNSRecord) UnmarshalJSON(b []byte) error {
 	if err != nil {
 		return fmt.Errorf("unable to unmarshal alias: %w", err)
 	}
-	if aux.Port != nil {
-		if val, err := aux.Port.Int64(); err == nil {
-			dst.Port = &val
-		} else if string(*aux.Port) == "" {
-			var zero int64
-			dst.Port = &zero
-		}
-	}
-	if val, err := aux.Priority.Int64(); err == nil {
-		dst.Priority = val
-	}
-	if val, err := aux.Ttl.Int64(); err == nil {
-		dst.Ttl = val
-	}
-	if val, err := aux.Weight.Int64(); err == nil {
-		dst.Weight = val
+	if val, err := aux.TTLSeconds.Int64(); err == nil {
+		dst.TTLSeconds = val
 	}
 
 	return nil
@@ -86,12 +67,14 @@ func (c *ApiClient) listDNSRecord(
 	site string,
 	query ...map[string]string,
 ) ([]DNSRecord, error) {
-	var respBody []DNSRecord
+	var respBody struct {
+		Data []DNSRecord `json:"data"`
+	}
 
 	err := c.do(
 		ctx,
 		http.MethodGet,
-		fmt.Sprintf("v2/api/site/%s/static-dns", site),
+		fmt.Sprintf("integration/v1/sites/%s/dns/policies", site),
 		nil,
 		&respBody,
 		query...,
@@ -99,7 +82,7 @@ func (c *ApiClient) listDNSRecord(
 	if err != nil {
 		return nil, err
 	}
-	return respBody, nil
+	return respBody.Data, nil
 }
 
 func (c *ApiClient) getDNSRecord(
@@ -133,7 +116,7 @@ func (c *ApiClient) deleteDNSRecord(
 	err := c.do(
 		ctx,
 		http.MethodDelete,
-		fmt.Sprintf("v2/api/site/%s/static-dns/%s", site, id),
+		fmt.Sprintf("integration/v1/sites/%s/dns/policies/%s", site, id),
 		struct{}{},
 		nil,
 	)
@@ -150,11 +133,28 @@ func (c *ApiClient) createDNSRecord(
 ) (*DNSRecord, error) {
 	var respBody DNSRecord
 
+	// Map the DNSRecord to the API format for creation
+	requestBody := map[string]interface{}{
+		"type":       d.Type,
+		"domain":     d.Domain,
+		"enabled":    d.Enabled,
+		"ttlSeconds": d.TTLSeconds,
+	}
+
+	// Add IP address based on type
+	if d.Type == "A_RECORD" {
+		requestBody["ipv4Address"] = d.IPv4Address
+	} else if d.Type == "AAAA_RECORD" {
+		requestBody["ipv6Address"] = d.IPv6Address
+	} else if d.Type == "CNAME_RECORD" {
+		requestBody["targetDomain"] = d.TargetDomain
+	}
+
 	err := c.do(
 		ctx,
 		http.MethodPost,
-		fmt.Sprintf("v2/api/site/%s/static-dns", site),
-		d,
+		fmt.Sprintf("integration/v1/sites/%s/dns/policies", site),
+		requestBody,
 		&respBody,
 	)
 	if err != nil {
@@ -170,11 +170,29 @@ func (c *ApiClient) updateDNSRecord(
 	d *DNSRecord,
 ) (*DNSRecord, error) {
 	var respBody DNSRecord
+
+	// Map the DNSRecord to the API format for update
+	requestBody := map[string]interface{}{
+		"type":       d.Type,
+		"domain":     d.Domain,
+		"enabled":    d.Enabled,
+		"ttlSeconds": d.TTLSeconds,
+	}
+
+	// Add IP address based on type
+	if d.Type == "A_RECORD" {
+		requestBody["ipv4Address"] = d.IPv4Address
+	} else if d.Type == "AAAA_RECORD" {
+		requestBody["ipv6Address"] = d.IPv6Address
+	} else if d.Type == "CNAME_RECORD" {
+		requestBody["targetDomain"] = d.TargetDomain
+	}
+
 	err := c.do(
 		ctx,
 		http.MethodPut,
-		fmt.Sprintf("v2/api/site/%s/static-dns/%s", site, d.ID),
-		d,
+		fmt.Sprintf("integration/v1/sites/%s/dns/policies/%s", site, d.ID),
+		requestBody,
 		&respBody,
 	)
 	if err != nil {
