@@ -24,6 +24,149 @@ var (
 	_ strings.Builder
 )
 
+// FirewallPolicyAction defines the action to take when traffic matches the policy
+type FirewallPolicyAction struct {
+	Type               string `json:"type"`               // ALLOW|BLOCK|REJECT
+	AllowReturnTraffic bool   `json:"allowReturnTraffic"` // Only for ALLOW type
+}
+
+// FirewallPolicyConnStateFilter filters traffic by connection state
+type FirewallPolicyConnStateFilter struct {
+	Type   string   `json:"type"`             // ANY|SPECIFIC|LIST
+	States []string `json:"states,omitempty"` // NEW|INVALID|ESTABLISHED|RELATED
+}
+
+// FirewallPolicyIPProtocolScope defines IP protocol matching
+type FirewallPolicyIPProtocolScope struct {
+	IPVersion      string                        `json:"ipVersion"` // IPV4|IPV6|BOTH
+	ProtocolFilter *FirewallPolicyProtocolFilter `json:"protocolFilter,omitempty"`
+}
+
+// FirewallPolicyProtocolFilter filters by protocol
+type FirewallPolicyProtocolFilter struct {
+	Type            string                       `json:"type"` // ANY|SPECIFIC|LIST
+	Protocol        *FirewallPolicyNamedProtocol `json:"protocol,omitempty"`
+	ProtocolNumbers []int                        `json:"protocolNumbers,omitempty"`
+}
+
+// FirewallPolicyNamedProtocol represents a named protocol
+type FirewallPolicyNamedProtocol struct {
+	Type string `json:"type"`           // NAMED_PROTOCOL|PROTOCOL_NUMBER
+	Name string `json:"name,omitempty"` // TCP|UDP|ICMP|etc.
+}
+
+// FirewallPolicyIPSecFilter filters by IPsec status
+type FirewallPolicyIPSecFilter struct {
+	Type string `json:"type"` // MATCH_ANY|MATCH_ENCRYPTED|MATCH_NOT_ENCRYPTED
+}
+
+// FirewallPolicyTrafficFilter filters traffic by various criteria
+type FirewallPolicyTrafficFilter struct {
+	Type                      string                           `json:"type"` // PORT|NETWORK|IP_ADDRESS|IPV6_IID|REGION|VPN_SERVER|SITE_TO_SITE_VPN_TUNNEL|DOMAIN|APPLICATION|APPLICATION_CATEGORY|MAC_ADDRESS
+	PortFilter                *FirewallPolicyPortFilter        `json:"portFilter,omitempty"`
+	NetworkFilter             *FirewallPolicyNetworkFilter     `json:"networkFilter,omitempty"`
+	IPAddressFilter           *FirewallPolicyIPAddressFilter   `json:"ipAddressFilter,omitempty"`
+	IPv6IIDFilter             *FirewallPolicyIPv6IIDFilter     `json:"ipv6IidFilter,omitempty"`
+	RegionFilter              *FirewallPolicyRegionFilter      `json:"regionFilter,omitempty"`
+	VPNServerFilter           *FirewallPolicyVPNServerFilter   `json:"vpnServerFilter,omitempty"`
+	SiteToSiteVPNTunnelFilter *FirewallPolicyVPNTunnelFilter   `json:"siteToSiteVpnTunnelFilter,omitempty"`
+	DomainFilter              *FirewallPolicyDomainFilter      `json:"domainFilter,omitempty"`
+	ApplicationFilter         *FirewallPolicyApplicationFilter `json:"applicationFilter,omitempty"`
+	ApplicationCategoryFilter *FirewallPolicyAppCategoryFilter `json:"applicationCategoryFilter,omitempty"`
+	MACAddressFilter          *FirewallPolicyMACAddressFilter  `json:"macAddressFilter,omitempty"`
+}
+
+// FirewallPolicyPortFilter filters by port
+type FirewallPolicyPortFilter struct {
+	Type          string `json:"type"` // ANY|SPECIFIC|LIST|OBJECT
+	MatchOpposite bool   `json:"matchOpposite"`
+	Port          *int64 `json:"port,omitempty"`
+	PortGroupID   string `json:"portGroupId,omitempty"`
+}
+
+// FirewallPolicyNetworkFilter filters by network
+type FirewallPolicyNetworkFilter struct {
+	Type          string `json:"type"` // ANY|SPECIFIC|LIST|OBJECT
+	MatchOpposite bool   `json:"matchOpposite"`
+	NetworkID     string `json:"networkId,omitempty"`
+}
+
+// FirewallPolicyIPAddressFilter filters by IP address
+type FirewallPolicyIPAddressFilter struct {
+	Type          string                              `json:"type"` // ANY|SPECIFIC|LIST|OBJECT
+	MatchOpposite bool                                `json:"matchOpposite"`
+	Items         []FirewallPolicyIPAddressFilterItem `json:"items,omitempty"`
+}
+
+// FirewallPolicyIPAddressFilterItem represents a single IP address filter item
+type FirewallPolicyIPAddressFilterItem struct {
+	Type  string `json:"type"`            // IP_ADDRESS|IP_RANGE
+	Value string `json:"value,omitempty"` // IP address
+	Start string `json:"start,omitempty"` // For IP_RANGE
+	End   string `json:"end,omitempty"`   // For IP_RANGE
+}
+
+// FirewallPolicyIPv6IIDFilter filters by IPv6 interface identifier
+type FirewallPolicyIPv6IIDFilter struct {
+	Type          string `json:"type"` // ANY|SPECIFIC|LIST|OBJECT
+	MatchOpposite bool   `json:"matchOpposite"`
+	IID           string `json:"iid,omitempty"`
+	IIDGroupID    string `json:"iidGroupId,omitempty"`
+}
+
+// FirewallPolicyRegionFilter filters by region
+type FirewallPolicyRegionFilter struct {
+	Type          string `json:"type"` // ANY|SPECIFIC|LIST|OBJECT
+	MatchOpposite bool   `json:"matchOpposite"`
+	Region        string `json:"region,omitempty"`
+	RegionGroupID string `json:"regionGroupId,omitempty"`
+}
+
+// FirewallPolicyVPNServerFilter filters by VPN server
+type FirewallPolicyVPNServerFilter struct {
+	Type          string `json:"type"` // ANY|SPECIFIC|LIST|OBJECT
+	MatchOpposite bool   `json:"matchOpposite"`
+	VPNServerID   string `json:"vpnServerId,omitempty"`
+}
+
+// FirewallPolicyVPNTunnelFilter filters by site-to-site VPN tunnel
+type FirewallPolicyVPNTunnelFilter struct {
+	Type          string `json:"type"` // ANY|SPECIFIC|LIST|OBJECT
+	MatchOpposite bool   `json:"matchOpposite"`
+	TunnelID      string `json:"tunnelId,omitempty"`
+}
+
+// FirewallPolicyDomainFilter filters by domain
+type FirewallPolicyDomainFilter struct {
+	Type          string `json:"type"` // ANY|SPECIFIC|LIST|OBJECT
+	MatchOpposite bool   `json:"matchOpposite"`
+	Domain        string `json:"domain,omitempty"`
+	DomainGroupID string `json:"domainGroupId,omitempty"`
+}
+
+// FirewallPolicyApplicationFilter filters by application
+type FirewallPolicyApplicationFilter struct {
+	Type          string `json:"type"` // ANY|SPECIFIC|LIST|OBJECT
+	MatchOpposite bool   `json:"matchOpposite"`
+	ApplicationID string `json:"applicationId,omitempty"`
+}
+
+// FirewallPolicyAppCategoryFilter filters by application category
+type FirewallPolicyAppCategoryFilter struct {
+	Type             string `json:"type"` // ANY|SPECIFIC|LIST|OBJECT
+	MatchOpposite    bool   `json:"matchOpposite"`
+	ApplicationCatID string `json:"applicationCatId,omitempty"`
+}
+
+// FirewallPolicyMACAddressFilter filters by MAC address
+type FirewallPolicyMACAddressFilter struct {
+	Type          string `json:"type"` // ANY|SPECIFIC|LIST|OBJECT
+	MatchOpposite bool   `json:"matchOpposite"`
+	MACAddress    string `json:"macAddress,omitempty"`
+	MACGroupID    string `json:"macGroupId,omitempty"`
+}
+
+// FirewallPolicy defines a firewall policy (integration/v1 API)
 type FirewallPolicy struct {
 	ID     string `json:"_id,omitempty"`
 	SiteID string `json:"site_id,omitempty"`
@@ -33,25 +176,18 @@ type FirewallPolicy struct {
 	NoDelete bool   `json:"attr_no_delete,omitempty"`
 	NoEdit   bool   `json:"attr_no_edit,omitempty"`
 
-	Action                string                     `json:"action,omitempty"`                // ALLOW|BLOCK|REJECT
-	ConnectionStateType   string                     `json:"connection_state_type,omitempty"` // ALL|RESPOND_ONLY
-	ConnectionStates      []string                   `json:"connection_states"`
-	CreateAllowRespond    bool                       `json:"create_allow_respond"`
-	Description           string                     `json:"description,omitempty"`
-	Destination           *FirewallPolicyDestination `json:"destination,omitempty"`
-	Enabled               bool                       `json:"enabled"`
-	ICMPTypename          string                     `json:"icmp_typename,omitempty"`    // ANY|SPECIFIC|LIST|OBJECT
-	ICMPV6Typename        string                     `json:"icmp_v6_typename,omitempty"` // ANY|SPECIFIC|LIST|OBJECT
-	Index                 *int64                     `json:"index,omitempty"`            // [1-9][0-9]+
-	Logging               bool                       `json:"logging"`
-	MatchIPSec            bool                       `json:"match_ip_sec"`
-	MatchOppositeProtocol bool                       `json:"match_opposite_protocol"`
-	Name                  string                     `json:"name,omitempty"`
-	Predefined            bool                       `json:"predefined"`
-	Protocol              string                     `json:"protocol,omitempty"` // all|tcp|udp|tcp_udp
-	Schedule              *FirewallPolicySchedule    `json:"schedule,omitempty"`
-	Source                *FirewallPolicySource      `json:"source,omitempty"`
-	Version               string                     `json:"ip_version,omitempty"` // BOTH|IPV4|IPV6
+	Action                *FirewallPolicyAction          `json:"action,omitempty"`
+	ConnectionStateFilter *FirewallPolicyConnStateFilter `json:"connectionStateFilter,omitempty"`
+	Description           string                         `json:"description,omitempty"`
+	Destination           *FirewallPolicyDestination     `json:"destination,omitempty"`
+	Enabled               bool                           `json:"enabled"`
+	IPProtocolScope       *FirewallPolicyIPProtocolScope `json:"ipProtocolScope,omitempty"`
+	IPSecFilter           *FirewallPolicyIPSecFilter     `json:"ipsecFilter,omitempty"`
+	LoggingEnabled        bool                           `json:"loggingEnabled"`
+	Name                  string                         `json:"name,omitempty"`
+	Predefined            bool                           `json:"predefined"`
+	Schedule              *FirewallPolicySchedule        `json:"schedule,omitempty"`
+	Source                *FirewallPolicySource          `json:"source,omitempty"`
 }
 
 func (dst *FirewallPolicy) UnmarshalJSON(b []byte) error {
@@ -81,16 +217,8 @@ func (dst *FirewallPolicy) UnmarshalJSON(b []byte) error {
 }
 
 type FirewallPolicyDestination struct {
-	IPs                []string `json:"ips,omitempty"`
-	MatchMAC           bool     `json:"match_mac"`
-	MatchOppositeIPs   bool     `json:"match_opposite_ips"`
-	MatchOppositePorts bool     `json:"match_opposite_ports"`
-	MatchingTarget     string   `json:"matching_target,omitempty"`      // ANY|DEVICE|IP|NETWORK|MAC
-	MatchingTargetType string   `json:"matching_target_type,omitempty"` // ANY|SPECIFIC|LIST|OBJECT
-	Port               *int64   `json:"port,omitempty"`                 // [1-9][0-9]{0,4}
-	PortGroupID        string   `json:"port_group_id,omitempty"`
-	PortMatchingType   string   `json:"port_matching_type,omitempty"` // ANY|SPECIFIC|LIST|OBJECT
-	ZoneID             string   `json:"zone_id,omitempty"`
+	ZoneID        string                       `json:"zoneId,omitempty"`
+	TrafficFilter *FirewallPolicyTrafficFilter `json:"trafficFilter,omitempty"`
 }
 
 func (dst *FirewallPolicyDestination) UnmarshalJSON(b []byte) error {
@@ -120,12 +248,11 @@ func (dst *FirewallPolicyDestination) UnmarshalJSON(b []byte) error {
 }
 
 type FirewallPolicySchedule struct {
-	Date           string   `json:"date,omitempty"`
-	Mode           string   `json:"mode,omitempty"`           // ALWAYS|EVERY_DAY|EVERY_WEEK|ONE_TIME_ONLY
-	RepeatOnDays   []string `json:"repeat_on_days,omitempty"` // mon|tue|wed|thu|fri|sat|sun
-	TimeAllDay     bool     `json:"time_all_day"`
-	TimeRangeEnd   string   `json:"time_range_end,omitempty"`
-	TimeRangeStart string   `json:"time_range_start,omitempty"`
+	Mode      string   `json:"mode,omitempty"` // EVERY_DAY|EVERY_WEEK|ONE_TIME_ONLY|CUSTOM
+	Date      string   `json:"date,omitempty"`
+	StartTime string   `json:"startTime,omitempty"` // HH:MM format (24-hour)
+	StopTime  string   `json:"stopTime,omitempty"`  // HH:MM format (24-hour)
+	RepeatOn  []string `json:"repeatOn,omitempty"`  // mon|tue|wed|thu|fri|sat|sun
 }
 
 func (dst *FirewallPolicySchedule) UnmarshalJSON(b []byte) error {
@@ -145,16 +272,8 @@ func (dst *FirewallPolicySchedule) UnmarshalJSON(b []byte) error {
 }
 
 type FirewallPolicySource struct {
-	IPs                []string `json:"ips,omitempty"`
-	MatchMAC           bool     `json:"match_mac"`
-	MatchOppositeIPs   bool     `json:"match_opposite_ips"`
-	MatchOppositePorts bool     `json:"match_opposite_ports"`
-	MatchingTarget     string   `json:"matching_target,omitempty"`      // ANY|DEVICE|IP|NETWORK|MAC
-	MatchingTargetType string   `json:"matching_target_type,omitempty"` // ANY|SPECIFIC|LIST|OBJECT
-	Port               *int64   `json:"port,omitempty"`                 // [1-9][0-9]{0,4}
-	PortGroupID        string   `json:"port_group_id,omitempty"`
-	PortMatchingType   string   `json:"port_matching_type,omitempty"` // ANY|SPECIFIC|LIST|OBJECT
-	ZoneID             string   `json:"zone_id,omitempty"`
+	ZoneID        string                       `json:"zoneId,omitempty"`
+	TrafficFilter *FirewallPolicyTrafficFilter `json:"trafficFilter,omitempty"`
 }
 
 func (dst *FirewallPolicySource) UnmarshalJSON(b []byte) error {
@@ -193,7 +312,7 @@ func (c *ApiClient) listFirewallPolicy(
 	err := c.do(
 		ctx,
 		http.MethodGet,
-		fmt.Sprintf("v2/api/site/%s/firewall-policies", site),
+		fmt.Sprintf("integration/v1/sites/%s/firewall/policies", site),
 		nil,
 		&respBody,
 		query...,
@@ -235,7 +354,7 @@ func (c *ApiClient) deleteFirewallPolicy(
 	err := c.do(
 		ctx,
 		http.MethodDelete,
-		fmt.Sprintf("v2/api/site/%s/firewall-policies/%s", site, id),
+		fmt.Sprintf("integration/v1/sites/%s/firewall/policies/%s", site, id),
 		struct{}{},
 		nil,
 	)
@@ -255,7 +374,7 @@ func (c *ApiClient) createFirewallPolicy(
 	err := c.do(
 		ctx,
 		http.MethodPost,
-		fmt.Sprintf("v2/api/site/%s/firewall-policies", site),
+		fmt.Sprintf("integration/v1/sites/%s/firewall/policies", site),
 		d,
 		&respBody,
 	)
@@ -275,7 +394,27 @@ func (c *ApiClient) updateFirewallPolicy(
 	err := c.do(
 		ctx,
 		http.MethodPut,
-		fmt.Sprintf("v2/api/site/%s/firewall-policies/%s", site, d.ID),
+		fmt.Sprintf("integration/v1/sites/%s/firewall/policies/%s", site, d.ID),
+		d,
+		&respBody,
+	)
+	if err != nil {
+		return nil, err
+	}
+
+	return &respBody, nil
+}
+
+func (c *ApiClient) patchFirewallPolicy(
+	ctx context.Context,
+	site string,
+	d *FirewallPolicy,
+) (*FirewallPolicy, error) {
+	var respBody FirewallPolicy
+	err := c.do(
+		ctx,
+		http.MethodPatch,
+		fmt.Sprintf("integration/v1/sites/%s/firewall/policies/%s", site, d.ID),
 		d,
 		&respBody,
 	)
