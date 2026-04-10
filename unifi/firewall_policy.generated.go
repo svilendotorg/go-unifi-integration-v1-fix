@@ -169,7 +169,7 @@ type FirewallPolicyMACAddressFilter struct {
 // FirewallPolicy defines a firewall policy (integration/v1 API)
 type FirewallPolicy struct {
 	ID     string `json:"_id,omitempty"`
-	SiteID string `json:"site_id,omitempty"`
+	SiteID string `json:"-"`
 
 	Hidden   bool   `json:"attr_hidden,omitempty"`
 	HiddenID string `json:"attr_hidden_id,omitempty"`
@@ -185,7 +185,7 @@ type FirewallPolicy struct {
 	IPSecFilter           *FirewallPolicyIPSecFilter     `json:"ipsecFilter,omitempty"`
 	LoggingEnabled        bool                           `json:"loggingEnabled"`
 	Name                  string                         `json:"name,omitempty"`
-	Predefined            bool                           `json:"predefined"`
+	Predefined            bool                           `json:"-"`
 	Schedule              *FirewallPolicySchedule        `json:"schedule,omitempty"`
 	Source                *FirewallPolicySource          `json:"source,omitempty"`
 }
