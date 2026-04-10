@@ -190,61 +190,9 @@ type FirewallPolicy struct {
 	Source                *FirewallPolicySource          `json:"source,omitempty"`
 }
 
-func (dst *FirewallPolicy) UnmarshalJSON(b []byte) error {
-	type Alias FirewallPolicy
-	aux := &struct {
-		Index *types.Number `json:"index"`
-
-		*Alias
-	}{
-		Alias: (*Alias)(dst),
-	}
-
-	err := json.Unmarshal(b, &aux)
-	if err != nil {
-		return fmt.Errorf("unable to unmarshal alias: %w", err)
-	}
-	if aux.Index != nil {
-		if val, err := aux.Index.Int64(); err == nil {
-			dst.Index = &val
-		} else if string(*aux.Index) == "" {
-			var zero int64
-			dst.Index = &zero
-		}
-	}
-
-	return nil
-}
-
 type FirewallPolicyDestination struct {
 	ZoneID        string                       `json:"zoneId,omitempty"`
 	TrafficFilter *FirewallPolicyTrafficFilter `json:"trafficFilter,omitempty"`
-}
-
-func (dst *FirewallPolicyDestination) UnmarshalJSON(b []byte) error {
-	type Alias FirewallPolicyDestination
-	aux := &struct {
-		Port *types.Number `json:"port"`
-
-		*Alias
-	}{
-		Alias: (*Alias)(dst),
-	}
-
-	err := json.Unmarshal(b, &aux)
-	if err != nil {
-		return fmt.Errorf("unable to unmarshal alias: %w", err)
-	}
-	if aux.Port != nil {
-		if val, err := aux.Port.Int64(); err == nil {
-			dst.Port = &val
-		} else if string(*aux.Port) == "" {
-			var zero int64
-			dst.Port = &zero
-		}
-	}
-
-	return nil
 }
 
 type FirewallPolicySchedule struct {
@@ -274,32 +222,6 @@ func (dst *FirewallPolicySchedule) UnmarshalJSON(b []byte) error {
 type FirewallPolicySource struct {
 	ZoneID        string                       `json:"zoneId,omitempty"`
 	TrafficFilter *FirewallPolicyTrafficFilter `json:"trafficFilter,omitempty"`
-}
-
-func (dst *FirewallPolicySource) UnmarshalJSON(b []byte) error {
-	type Alias FirewallPolicySource
-	aux := &struct {
-		Port *types.Number `json:"port"`
-
-		*Alias
-	}{
-		Alias: (*Alias)(dst),
-	}
-
-	err := json.Unmarshal(b, &aux)
-	if err != nil {
-		return fmt.Errorf("unable to unmarshal alias: %w", err)
-	}
-	if aux.Port != nil {
-		if val, err := aux.Port.Int64(); err == nil {
-			dst.Port = &val
-		} else if string(*aux.Port) == "" {
-			var zero int64
-			dst.Port = &zero
-		}
-	}
-
-	return nil
 }
 
 func (c *ApiClient) listFirewallPolicy(
