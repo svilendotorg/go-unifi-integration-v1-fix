@@ -916,7 +916,11 @@ func (dst *DeviceRadioTable) UnmarshalJSON(b []byte) error {
 			dst.AssistedRoamingRssi = &zero
 		}
 	}
-	dst.Ht = types.ToInt64Pointer(aux.Ht)
+	if aux.Ht != nil {
+		if val, err := aux.Ht.Int64(); err == nil {
+			dst.Ht = &val
+		}
+	}
 	if aux.Maxsta != nil {
 		if val, err := aux.Maxsta.Int64(); err == nil {
 			dst.Maxsta = &val
