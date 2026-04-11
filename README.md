@@ -64,6 +64,17 @@ result, err := client.CreateFirewallPolicy(context.Background(), "site-id", poli
 - **UniFi Network API**: 9.x, 10.x, 10.2.105+
 - **Go**: 1.21+
 
+## UniFi API Documentation
+
+### Official UniFi API Documentation
+- [UniFi Site Manager](https://developer.ui.com/site-manager)
+- [UniFi Network](https://developer.ui.com/network)
+- [UniFi Protect](https://developer.ui.com/protect/)
+
+### Additional sources
+- [beezly/unifi-apis - UniFi API OpenAPI Specifications](https://github.com/beezly/unifi-apis)
+  * [10.2.105.json](docs/unifi_network_api/unifi-api-json-10.2.105.json) | [@beezly/unifi-apis](https://raw.githubusercontent.com/beezly/unifi-apis/refs/heads/main/unifi-network/10.2.105.json)
+
 ## Terraform Provider
 
 This SDK is used by the [terraform-provider-unifi](https://github.com/svilendotorg/terraform-provider-unifi) fork.
