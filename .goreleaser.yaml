@@ -4,7 +4,6 @@ version: 2
 before:
   hooks:
     - "go mod tidy"
-    - "go generate ./..."
 
 builds:
   - skip: true
@@ -46,8 +45,8 @@ changelog:
 
 release:
   github:
-    owner: ubiquiti-community
-    name: go-unifi
+    owner: svilendotorg
+    name: go-unifi-api-integration-v1
   draft: false
   prerelease: auto
   mode: append
@@ -61,8 +60,8 @@ release:
     To use this version in your Go project:
 
     ```bash
-    go get github.com/ubiquiti-community/go-unifi@{{ .Tag }}
+    go get github.com/svilendotorg/go-unifi-api-integration-v1@{{ .Tag }}
     ```
 
-    **Full Changelog**: https://github.com/ubiquiti-community/go-unifi/compare/{{ .PreviousTag }}...{{ .Tag }}
+    **Full Changelog**: https://github.com/svilendotorg/go-unifi-api-integration-v1/compare/{{ .PreviousTag }}...{{ .Tag }}
   name_template: "{{ .Tag }}"
