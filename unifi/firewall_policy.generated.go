@@ -168,7 +168,7 @@ type FirewallPolicyMACAddressFilter struct {
 
 // FirewallPolicy defines a firewall policy (integration/v1 API)
 type FirewallPolicy struct {
-	ID     string `json:"_id,omitempty"`
+	ID     string `json:"id,omitempty"`
 	SiteID string `json:"-"`
 
 	Hidden   bool   `json:"attr_hidden,omitempty"`
@@ -177,7 +177,7 @@ type FirewallPolicy struct {
 	NoEdit   bool   `json:"attr_no_edit,omitempty"`
 
 	Action                *FirewallPolicyAction          `json:"action,omitempty"`
-	ConnectionStateFilter *FirewallPolicyConnStateFilter `json:"connectionStateFilter,omitempty"`
+	ConnectionStateFilter interface{}                    `json:"connectionStateFilter,omitempty"`
 	Description           string                         `json:"description,omitempty"`
 	Destination           *FirewallPolicyDestination     `json:"destination,omitempty"`
 	Enabled               bool                           `json:"enabled"`
@@ -229,7 +229,13 @@ func (c *ApiClient) listFirewallPolicy(
 	site string,
 	query ...map[string]string,
 ) ([]FirewallPolicy, error) {
-	var respBody []FirewallPolicy
+	var respBody struct {
+		Offset     int              `json:"offset"`
+		Limit      int              `json:"limit"`
+		Count      int              `json:"count"`
+		TotalCount int              `json:"totalCount"`
+		Data       []FirewallPolicy `json:"data"`
+	}
 
 	err := c.do(
 		ctx,
@@ -242,7 +248,7 @@ func (c *ApiClient) listFirewallPolicy(
 	if err != nil {
 		return nil, err
 	}
-	return respBody, nil
+	return respBody.Data, nil
 }
 
 func (c *ApiClient) getFirewallPolicy(

@@ -55,8 +55,12 @@ result, err := client.CreateFirewallPolicy(context.Background(), "site-id", poli
 
 ## Versioning
 
-- **v1.33.44+**: DNS policy integration/v1 API support
+- **v1.33.51+**: Firewall policy JSON parsing fixes:
+  - ID field: `"id"` not `"_id"`
+  - List response: `{data: [...]}` wrapper support
+  - ConnectionStateFilter: `interface{}` for array/object flexibility
 - **v1.33.47+**: Firewall policy integration/v1 API support
+- **v1.33.44+**: DNS policy integration/v1 API support
 - Based on original go-unifi v1.33.43
 
 ## Compatibility
